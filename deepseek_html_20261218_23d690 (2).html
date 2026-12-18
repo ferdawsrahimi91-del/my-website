@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCU CHART ORDER — 39 Movies · 57 Chrono · 51 Series · 22 Others</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#e8ecff; --muted:#8b93b8;
+    --mcu:#e62429; --legacy:#4fa3ff; --gold:#ffd166;
+    --cyan:#3fd9ff; --purple:#b46bff; --green:#34d399;
+    --stroke:rgba(255,255,255,.10);
+  }
+  html{scroll-behavior:smooth}
+  body{
+    background:radial-gradient(1100px 700px at 50% -10%, #141b3a 0%, #080a18 45%, #04050c 100%);
+    background-attachment:fixed;color:var(--ink);
+    font-family:'Rajdhani',system-ui,-apple-system,sans-serif;
+    min-height:100vh;-webkit-font-smoothing:antialiased;
+  }
+  .topbar{
+    position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+    gap:16px;padding:14px 24px;background:rgba(5,6,15,.8);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--stroke);flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:38px;height:38px;border-radius:11px;display:grid;place-items:center;
+    font-family:'Orbitron';font-weight:900;font-size:19px;color:#fff;
+    background:linear-gradient(140deg,var(--mcu),#7a0d12);
+    box-shadow:0 0 24px -6px rgba(230,36,41,.9), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .brand strong{display:block;font-family:'Orbitron';font-size:13px;letter-spacing:2.4px}
+  .brand small{display:block;font-size:11px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+  #tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  #tabs::-webkit-scrollbar{display:none}
+  #tabs button{
+    flex-shrink:0;padding:9px 16px;border-radius:10px;cursor:pointer;
+    border:1px solid transparent;background:transparent;color:var(--muted);
+    font-family:'Orbitron';font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;
+    transition:.2s;white-space:nowrap;
+  }
+  #tabs button:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+  #tabs button.on{color:#fff;background:rgba(230,36,41,.18);border-color:rgba(230,36,41,.6);box-shadow:0 0 24px -8px rgba(230,36,41,.95)}
+  #tabs button[data-view="chrono"].on{background:rgba(63,217,255,.18);border-color:rgba(63,217,255,.6);box-shadow:0 0 24px -8px rgba(63,217,255,.95)}
+  #tabs button[data-view="series"].on{background:rgba(180,107,255,.18);border-color:rgba(180,107,255,.6);box-shadow:0 0 24px -8px rgba(180,107,255,.95)}
+  #tabs button[data-view="others"].on{background:rgba(79,163,255,.18);border-color:rgba(79,163,255,.6);box-shadow:0 0 24px -8px rgba(79,163,255,.95)}
+  .hero{max-width:1200px;margin:0 auto;padding:40px 24px 16px;text-align:center}
+  .hero h1{
+    font-family:'Orbitron';font-weight:900;font-size:clamp(26px,5.4vw,52px);
+    letter-spacing:clamp(2px,1vw,7px);
+  }
+  .grad{
+    background:linear-gradient(90deg,#e62429,#ff8a3d,#ffd166,#4fa3ff,#b46bff,#e62429);
+    background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:shift 9s linear infinite;
+  }
+  @keyframes shift{to{background-position:300% 0}}
+  .sub{max-width:680px;margin:14px auto 0;font-size:16px;color:var(--muted);line-height:1.5}
+  .stats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:22px}
+  .stat{min-width:100px;padding:13px 16px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid var(--stroke)}
+  .stat b{display:block;font-family:'Orbitron';font-size:24px;font-weight:900}
+  .stat span{display:block;font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin-top:2px}
+  .pp{max-width:1200px;margin:18px auto 0;padding:0 24px}
+  .pp-card{
+    display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:14px 18px;border-radius:14px;
+    background:linear-gradient(160deg, rgba(52,211,153,.08), rgba(255,255,255,.02));
+    border:1px solid rgba(52,211,153,.22);
+  }
+  .pp-fig{font-family:'Orbitron';font-size:26px;font-weight:900;color:#7ff0c4;min-width:74px}
+  .pp-info{flex:1;min-width:200px}
+  .pp-label{font-family:'Orbitron';font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .pp-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+  .pp-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#34d399,#3fd9ff);transition:width .4s}
+  .pp-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .pp-chip{font-family:'Orbitron';font-size:10px;letter-spacing:1.1px;text-transform:uppercase;
+    padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--stroke);color:#b9c0e0}
+  .pp-chip b{color:#7ff0c4}
+  .pp-chip.views b{color:#ffd166}
+  .pp-chip.chrono b{color:#5fe0ff}
+
+  /* SAVE INDICATOR */
+  .save-ind{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:7px 13px;border-radius:99px;
+    background:rgba(52,211,153,.10);border:1px solid rgba(52,211,153,.4);
+    font-family:'Orbitron';font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;
+    color:#7ff0c4;transition:.25s;white-space:nowrap;
+    box-shadow:0 0 0 0 rgba(52,211,153,0);
+  }
+  .save-ind.flash{
+    background:rgba(52,211,153,.35);border-color:#34d399;
+    color:#fff;
+    box-shadow:0 0 24px -2px rgba(52,211,153,.95);
+    transform:scale(1.05);
+  }
+  .save-ind .dot{
+    width:7px;height:7px;border-radius:50%;background:#34d399;
+    box-shadow:0 0 8px rgba(52,211,153,.9);flex-shrink:0;
+  }
+  .save-ind.flash .dot{background:#fff;box-shadow:0 0 10px #fff}
+  .save-ind.err{background:rgba(230,36,41,.14);border-color:rgba(230,36,41,.55);color:#ff8a8f}
+  .save-ind.err .dot{background:#ff8a8f;box-shadow:0 0 8px rgba(230,36,41,.9)}
+
+  .controls{max-width:1200px;margin:18px auto 0;padding:0 24px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  #search{
+    flex:1;min-width:200px;padding:13px 16px;border-radius:12px;
+    border:1px solid var(--stroke);background:rgba(255,255,255,.04);
+    color:var(--ink);font-family:inherit;font-size:16px;outline:none;transition:.2s;
+  }
+  #search::placeholder{color:#5d6488}
+  #search:focus{border-color:rgba(230,36,41,.6);box-shadow:0 0 0 3px rgba(230,36,41,.12)}
+  .btn{padding:13px 16px;border-radius:12px;cursor:pointer;border:1px solid var(--stroke);
+    background:rgba(255,255,255,.05);color:var(--ink);font-family:'Orbitron';font-size:10px;
+    letter-spacing:1.3px;text-transform:uppercase;font-weight:700;transition:.2s;white-space:nowrap}
+  .btn:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0) scale(.97)}
+  .btn.save{border-color:rgba(52,211,153,.6);color:#7ff0c4;background:rgba(52,211,153,.08)}
+  .btn.save:hover{background:rgba(52,211,153,.2);box-shadow:0 0 24px -6px rgba(52,211,153,.9)}
+  .btn.gold{border-color:rgba(255,209,102,.5);color:#ffd166}
+  .btn.gold:hover{background:rgba(255,209,102,.14)}
+  .btn.blue{border-color:rgba(79,163,255,.5);color:#7db9ff}
+  .btn.blue:hover{background:rgba(79,163,255,.14)}
+  .btn.danger{border-color:rgba(230,36,41,.5);color:#ff8a8f}
+  .btn.danger:hover{background:rgba(230,36,41,.16)}
+  .count{font-family:'Orbitron';font-size:10.5px;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase;margin-left:auto;white-space:nowrap}
+
+  /* STORAGE WARNING */
+  .storage-warn{
+    max-width:1200px;margin:14px auto 0;padding:0 24px;display:none;
+  }
+  .storage-warn.show{display:block}
+  .storage-warn-inner{
+    padding:11px 16px;border-radius:12px;
+    background:rgba(230,36,41,.12);border:1px solid rgba(230,36,41,.4);
+    color:#ffb3b6;font-size:13.5px;letter-spacing:.3px;line-height:1.5;
+  }
+  .storage-warn-inner b{color:#ff8a8f}
+
+  #stage{max-width:1200px;margin:20px auto 70px;padding:0 24px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:12px}
+  .card{
+    position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;
+    background:linear-gradient(160deg, rgba(255,255,255,.065), rgba(255,255,255,.018));
+    border:1px solid var(--stroke);cursor:pointer;
+    transition:transform .2s, border-color .2s, box-shadow .2s, background .2s;
+    animation:rise .35s ease backwards;animation-delay:var(--d);outline:none;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .card:hover{transform:translateY(-3px);border-color:rgba(230,36,41,.5);box-shadow:0 14px 40px -18px rgba(230,36,41,.9)}
+  .card:focus-visible{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,209,102,.5)}
+  .card.watched{background:linear-gradient(160deg, rgba(52,211,153,.17), rgba(52,211,153,.04));
+    border-color:rgba(52,211,153,.55);box-shadow:0 0 0 1px rgba(52,211,153,.2), 0 14px 40px -20px rgba(52,211,153,.85)}
+  .card.watched .num{color:var(--green)}
+  .card.watched h3{color:#d6ffee}
+  .card .check{
+    position:absolute;top:8px;right:10px;width:21px;height:21px;border-radius:50%;
+    display:none;place-items:center;font-size:12px;font-weight:700;
+    background:linear-gradient(140deg,#34d399,#0f9b6c);color:#04120c;
+  }
+  .card.watched .check{display:grid}
+  .card .num{font-family:'Orbitron';font-size:11px;font-weight:700;color:var(--muted);min-width:26px;padding-top:3px}
+  .card h3{font-size:17px;font-weight:600;line-height:1.22;padding-right:20px}
+  .meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:7px}
+  .year{font-family:'Orbitron';font-size:10.5px;letter-spacing:1.2px;color:#9aa3c9}
+  .chip{font-size:8.5px;font-weight:700;letter-spacing:1px;padding:3px 7px;border-radius:99px;
+    text-transform:uppercase;font-family:'Orbitron';white-space:nowrap}
+  .chip.mcu{background:rgba(230,36,41,.16);color:#ff6b70;border:1px solid rgba(230,36,41,.38)}
+  .chip.legacy{background:rgba(79,163,255,.14);color:#7db9ff;border:1px solid rgba(79,163,255,.32)}
+  .chip.film{background:rgba(255,209,102,.13);color:#ffd166;border:1px solid rgba(255,209,102,.32)}
+  .chip.tv{background:rgba(63,217,255,.12);color:#5fe0ff;border:1px solid rgba(63,217,255,.3)}
+  .chip.phase{background:rgba(255,209,102,.14);color:#ffd166;border:1px solid rgba(255,209,102,.35)}
+  .chip.univ{background:rgba(180,107,255,.14);color:#c79bff;border:1px solid rgba(180,107,255,.35)}
+  .chip.anim{background:rgba(52,211,153,.12);color:#5fe9b4;border:1px solid rgba(52,211,153,.32)}
+  .watch-ctr{
+    position:absolute;bottom:9px;right:9px;display:flex;align-items:center;gap:4px;
+    padding:3px 6px;border-radius:99px;background:rgba(255,209,102,.10);
+    border:1px solid rgba(255,209,102,.32);font-family:'Orbitron';font-size:10px;font-weight:700;color:#ffd166;
+    opacity:0;transform:translateY(3px);transition:.2s;
+  }
+  .card:hover .watch-ctr,.card.watched .watch-ctr{opacity:1;transform:none}
+  .wc-num{min-width:13px;text-align:center}
+  .wc-btn{width:17px;height:17px;border-radius:50%;display:grid;place-items:center;
+    border:1px solid rgba(255,209,102,.45);background:rgba(0,0,0,.3);color:#ffd166;
+    font-size:12px;font-weight:900;line-height:1;cursor:pointer;font-family:'Orbitron';transition:.15s}
+  .wc-btn:hover{background:rgba(255,209,102,.28);transform:scale(1.12)}
+  .wc-btn.minus{color:#ff8a8f;border-color:rgba(230,36,41,.5)}
+  .wc-btn.plus{color:#7ff0c4;border-color:rgba(52,211,153,.5)}
+  .card.watched .watch-ctr{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.45);color:#7ff0c4}
+  .group{margin-bottom:34px}
+  .group-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;padding-bottom:9px;
+    border-bottom:1px solid var(--stroke);flex-wrap:wrap}
+  .g-badge{font-family:'Orbitron';font-size:10px;letter-spacing:1.8px;color:var(--gold);
+    background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.3);
+    padding:4px 10px;border-radius:99px;font-weight:700;white-space:nowrap}
+  .g-name{font-family:'Orbitron';font-size:13.5px;letter-spacing:1.2px;font-weight:700}
+  .g-count{margin-left:auto;font-family:'Orbitron';font-size:9.5px;letter-spacing:1.3px;
+    text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .group.chrono .g-badge{color:#5fe0ff;background:rgba(63,217,255,.12);border-color:rgba(63,217,255,.32)}
+  .group.legacy .g-badge{color:#7db9ff;background:rgba(79,163,255,.12);border-color:rgba(79,163,255,.3)}
+  .group.series .g-badge{color:#c79bff;background:rgba(180,107,255,.12);border-color:rgba(180,107,255,.3)}
+  .group.anim .g-badge{color:#5fe9b4;background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.3)}
+  .empty{text-align:center;padding:60px 20px;color:var(--muted);font-family:'Orbitron';letter-spacing:2px;font-size:13px}
+  .note{margin-top:22px;padding:13px 17px;border-radius:13px;background:rgba(63,217,255,.06);
+    border:1px dashed rgba(63,217,255,.28);color:#8fb9c9;font-size:13.5px;line-height:1.5}
+  .note b{color:#bfe9f7}
+  footer{text-align:center;padding:30px 24px 50px;color:#5d6488;font-size:13px;letter-spacing:1.1px;
+    border-top:1px solid var(--stroke);line-height:1.7}
+  footer b{color:#8b93b8}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translate(-50%, 20px);
+    padding:11px 20px;border-radius:12px;
+    background:rgba(52,211,153,.2);border:1px solid rgba(52,211,153,.6);
+    color:#d6ffee;font-family:'Orbitron';font-size:10.5px;letter-spacing:1.5px;
+    text-transform:uppercase;font-weight:700;
+    box-shadow:0 0 36px -10px rgba(52,211,153,.95);
+    opacity:0;pointer-events:none;transition:.3s;z-index:40;
+  }
+  .toast.show{opacity:1;transform:translate(-50%, 0)}
+  .toast.gold{background:rgba(255,209,102,.2);border-color:rgba(255,209,102,.65);color:#fff3cf;box-shadow:0 0 36px -10px rgba(255,209,102,.95)}
+  .toast.blue{background:rgba(79,163,255,.2);border-color:rgba(79,163,255,.65);color:#d4ecff;box-shadow:0 0 36px -10px rgba(79,163,255,.95)}
+  .toast.red{background:rgba(230,36,41,.2);border-color:rgba(230,36,41,.65);color:#ffd0d2;box-shadow:0 0 36px -10px rgba(230,36,41,.95)}
+
+  @media (max-width:720px){
+    .brand small{display:none}
+    .topbar{padding:12px 14px}
+    .hero{padding:30px 16px 12px}
+    #stage,.controls,.pp,.storage-warn{padding:0 14px}
+    .count{margin-left:0;width:100%}
+    .watch-ctr{opacity:1;transform:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">M</span>
+    <div>
+      <strong>MCU CHART ORDER</strong>
+      <small>39 Movies · 57 Chrono · 51 Series · 22 Others</small>
+    </div>
+  </div>
+  <nav id="tabs">
+    <button data-view="movies" class="on">Movies · 39</button>
+    <button data-view="chrono">Chrono · 57</button>
+    <button data-view="series">Series · 51</button>
+    <button data-view="others">Others · 22</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>MCU <span class="grad">CHART ORDER</span></h1>
+  <p class="sub">Tap a card to mark it watched · use <b style="color:#ffd166">− / +</b> to count views. Everything <b style="color:#7ff0c4">auto-saves</b>, and the green pill shows the exact save time.</p>
+  <div class="stats">
+    <div class="stat"><b>39</b><span>Movies</span></div>
+    <div class="stat"><b>57</b><span>Chrono</span></div>
+    <div class="stat"><b>51</b><span>Series</span></div>
+    <div class="stat"><b>22</b><span>Others</span></div>
+    <div class="stat"><b>112</b><span>Total</span></div>
+  </div>
+</section>
+
+<div class="pp">
+  <div class="pp-card">
+    <div class="pp-fig" id="ppPct">0%</div>
+    <div class="pp-info">
+      <div class="pp-label" id="ppLabel">Overall progress</div>
+      <div class="pp-bar"><div class="pp-fill" id="ppFill"></div></div>
+    </div>
+    <div class="pp-chips">
+      <span class="pp-chip">Movies <b id="ppM">0</b>/39</span>
+      <span class="pp-chip chrono">Chrono <b id="ppC">0</b>/57</span>
+      <span class="pp-chip">Series <b id="ppS">0</b>/51</span>
+      <span class="pp-chip">Others <b id="ppO">0</b>/22</span>
+      <span class="pp-chip views">Views <b id="ppV">0</b></span>
+      <span class="save-ind" id="saveInd"><span class="dot"></span><span id="saveTxt">Ready</span></span>
+    </div>
+  </div>
+</div>
+
+<div class="storage-warn" id="storageWarn">
+  <div class="storage-warn-inner" id="storageWarnText"></div>
+</div>
+
+<section class="controls">
+  <input id="search" placeholder="Search title or year (e.g. 2003, Spider-Man)…" autocomplete="off" spellcheck="false">
+  <button id="saveBtn" class="btn save">💾 Save</button>
+  <button id="exportBtn" class="btn gold">⬇ Export</button>
+  <button id="importBtn" class="btn blue">⬆ Import</button>
+  <button id="reset" class="btn danger">↺ Reset</button>
+  <input type="file" id="importFile" accept="application/json,.json" style="display:none">
+  <span class="count" id="count"></span>
+</section>
+
+<main id="stage"></main>
+
+<footer>
+  <b>MCU Chart Order</b> · 39 Movies · 57 Chrono · 51 Series · 22 Others · 112 titles<br>
+  Progress is saved automatically to this browser · use <b>💾 Save</b> to save now · <b>Export</b> / <b>Import</b> for backups
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const MOVIES = [
+["Iron Man",2008,1],["The Incredible Hulk",2008,1],["Iron Man 2",2010,1],
+["Thor",2011,1],["Captain America: The First Avenger",2011,1],["The Avengers",2012,1],
+["Iron Man 3",2013,2],["Thor: The Dark World",2013,2],["Captain America: The Winter Soldier",2014,2],
+["Guardians of the Galaxy",2014,2],["Avengers: Age of Ultron",2015,2],["Ant-Man",2015,2],
+["Captain America: Civil War",2016,3],["Doctor Strange",2016,3],["Guardians of the Galaxy Vol. 2",2017,3],
+["Spider-Man: Homecoming",2017,3],["Thor: Ragnarok",2017,3],["Black Panther",2018,3],
+["Avengers: Infinity War",2018,3],["Ant-Man and the Wasp",2018,3],["Captain Marvel",2019,3],
+["Avengers: Endgame",2019,3],["Spider-Man: Far From Home",2019,3],["Black Widow",2021,4],
+["Shang-Chi and the Legend of the Ten Rings",2021,4],["Eternals",2021,4],
+["Spider-Man: No Way Home",2021,4],["Doctor Strange in the Multiverse of Madness",2022,4],
+["Thor: Love and Thunder",2022,4],["Black Panther: Wakanda Forever",2022,4],
+["Ant-Man and the Wasp: Quantumania",2023,5],["Guardians of the Galaxy Vol. 3",2023,5],
+["The Marvels",2023,5],["Deadpool & Wolverine",2024,5],
+["Captain America: Brave New World",2025,5],["Thunderbolts*",2025,5],
+["The Fantastic Four: First Steps",2025,5],["Spider-Man: Brand New Day",2026,6],
+["Avengers: Doomsday",2026,6]
+];
+
+const PHASE_NAMES = {
+  1:"The Avengers Initiative", 2:"The Age of Ultron", 3:"The Infinity Saga",
+  4:"The Multiverse Saga Begins", 5:"The Multiverse Saga", 6:"The Doomsday Saga"
+};
+
+const CHRONO = [
+["Captain America: The First Avenger",2011,"film",1],["Iron Man",2008,"film",1],
+["Iron Man 2",2010,"film",1],["The Incredible Hulk",2008,"film",1],
+["Thor",2011,"film",1],["The Avengers",2012,"film",1],
+["Iron Man 3",2013,"film",2],["Thor: The Dark World",2013,"film",2],
+["Captain America: The Winter Soldier",2014,"film",2],["Guardians of the Galaxy",2014,"film",2],
+["Avengers: Age of Ultron",2015,"film",2],["Ant-Man",2015,"film",2],
+["Captain Marvel",2019,"film",3],["Guardians of the Galaxy Vol. 2",2017,"film",3],
+["Captain America: Civil War",2016,"film",3],["Black Panther",2018,"film",3],
+["Spider-Man: Homecoming",2017,"film",3],["Doctor Strange",2016,"film",3],
+["Thor: Ragnarok",2017,"film",3],["Ant-Man and the Wasp",2018,"film",3],
+["Avengers: Infinity War",2018,"film",3],["Avengers: Endgame",2019,"film",3],
+["Spider-Man: Far From Home",2019,"film",3],
+["Black Widow",2021,"film",4],["WandaVision",2021,"tv",4],
+["The Falcon and the Winter Soldier",2021,"tv",4],["Shang-Chi and the Legend of the Ten Rings",2021,"film",4],
+["Loki",2021,"tv",4],["What If...?",2021,"tv",4],["Eternals",2021,"film",4],
+["I Am Groot",2022,"tv",4],["Hawkeye",2021,"tv",4],["Spider-Man: No Way Home",2021,"film",4],
+["Moon Knight",2022,"tv",4],["Doctor Strange in the Multiverse of Madness",2022,"film",4],
+["Ms. Marvel",2022,"tv",4],["Thor: Love and Thunder",2022,"film",4],
+["She-Hulk: Attorney at Law",2022,"tv",4],["Black Panther: Wakanda Forever",2022,"film",4],
+["Ant-Man and the Wasp: Quantumania",2023,"film",5],["Guardians of the Galaxy Vol. 3",2023,"film",5],
+["Secret Invasion",2023,"tv",5],["The Marvels",2023,"film",5],
+["Echo",2024,"tv",5],["Agatha All Along",2024,"tv",5],
+["Deadpool & Wolverine",2024,"film",5],["Captain America: Brave New World",2025,"film",5],
+["Thunderbolts*",2025,"film",5],["Daredevil: Born Again",2025,"tv",5],
+["Ironheart",2025,"tv",5],["Eyes of Wakanda",2025,"tv",5],
+["Marvel Zombies",2025,"tv",5],["Your Friendly Neighborhood Spider-Man",2025,"tv",5],
+["The Fantastic Four: First Steps",2025,"film",5],["Wonder Man",2026,"tv",5],
+["Spider-Man: Brand New Day",2026,"film",6],["Avengers: Doomsday",2026,"film",6]
+];
+
+const MCU_SERIES = [
+["WandaVision",2021],["The Falcon and the Winter Soldier",2021],["Loki",2021],
+["What If...?",2021],["Hawkeye",2021],["Moon Knight",2022],
+["Ms. Marvel",2022],["She-Hulk: Attorney at Law",2022],["Secret Invasion",2023],
+["Echo",2024],["Agatha All Along",2024],["Daredevil: Born Again",2025],
+["Ironheart",2025],["Eyes of Wakanda",2025],["Marvel Zombies",2025],
+["I Am Groot",2022],["Your Friendly Neighborhood Spider-Man",2025],["Wonder Man",2026]
+];
+
+const LEGACY_SERIES = [
+["Agents of S.H.I.E.L.D.",2013],["Agent Carter",2015],["Daredevil (Netflix)",2015],
+["Jessica Jones",2015],["Luke Cage",2016],["Iron Fist",2017],
+["The Defenders",2017],["Inhumans",2017],["The Punisher",2017],
+["Runaways",2017],["Cloak & Dagger",2018],["Helstrom",2020]
+];
+
+const ANIM_SERIES = [
+["Wolverine and the X-Men",2009],["Iron Man: Armored Adventures",2009],
+["The Super Hero Squad Show",2009],["The Avengers: Earth's Mightiest Heroes",2010],
+["Marvel Anime: Iron Man",2010],["Marvel Anime: Wolverine",2011],
+["Marvel Anime: X-Men",2011],["Marvel Anime: Blade",2011],
+["Ultimate Spider-Man",2012],["Avengers Assemble",2013],
+["Hulk and the Agents of S.M.A.S.H.",2013],["Marvel Disk Wars: The Avengers",2014],
+["Guardians of the Galaxy",2015],["Marvel Future Avengers",2017],
+["Marvel's Spider-Man",2017],["Big Hero 6: The Series",2017],
+["Marvel Rising: Initiation",2018],["M.O.D.O.K.",2021],
+["Hit-Monkey",2021],["Spidey and His Amazing Friends",2021],
+["Moon Girl and Devil Dinosaur",2023]
+];
+
+const XMEN = [
+["X-Men",2000],["X2: X-Men United",2003],["X-Men: The Last Stand",2006],
+["X-Men: First Class",2011],["The Wolverine",2013],
+["X-Men: Days of Future Past",2014],["Deadpool",2016],["Logan",2017],
+["Deadpool 2",2018]
+];
+
+const SONY = [
+["Spider-Man",2002],["Spider-Man 2",2004],["Spider-Man 3",2007],
+["The Amazing Spider-Man",2012],["The Amazing Spider-Man 2",2014],
+["Spider-Man: Into the Spider-Verse",2018],["Venom",2018],
+["Venom: Let There Be Carnage",2021],["Spider-Man: Across the Spider-Verse",2023],
+["Venom: The Last Dance",2024]
+];
+
+const OTHER_LIVE = [
+["Blade",1998],["Fantastic Four",2005],["Fantastic Four: Rise of the Silver Surfer",2007]
+];
+
+/* ============================================================
+   STORAGE — detect & use whichever backend works
+   ============================================================ */
+const WATCH_KEY = "mcu-chart-order-v11-watched";
+const COUNT_KEY = "mcu-chart-order-v11-counts";
+
+let storageMode = "none";
+let backend = null;
+try {
+  localStorage.setItem("__mcu_test__","1");
+  localStorage.removeItem("__mcu_test__");
+  storageMode = "local"; backend = localStorage;
+} catch(e){
+  try {
+    sessionStorage.setItem("__mcu_test__","1");
+    sessionStorage.removeItem("__mcu_test__");
+    storageMode = "session"; backend = sessionStorage;
+  } catch(e2){
+    storageMode = "none"; backend = null;
+  }
+}
+
+// Load saved state
+let watched = new Set();
+let viewCounts = {};
+if (backend){
+  try {
+    const rawW = backend.getItem(WATCH_KEY);
+    if (rawW) watched = new Set(JSON.parse(rawW));
+    const rawC = backend.getItem(COUNT_KEY);
+    if (rawC) viewCounts = JSON.parse(rawC) || {};
+    // rebuild watched from viewCounts too
+    for (const k in viewCounts){ if (viewCounts[k] > 0) watched.add(k); }
+  } catch(e){ watched = new Set(); viewCounts = {}; }
+}
+
+/* ============================================================
+   SAVE SYSTEM — explicit + auto
+   ============================================================ */
+const saveInd = document.getElementById("saveInd");
+const saveTxt = document.getElementById("saveTxt");
+let saveFlashTimer = null;
+let lastSavedAt = null;
+
+function formatTime(d){
+  const hh = String(d.getHours()).padStart(2,"0");
+  const mm = String(d.getMinutes()).padStart(2,"0");
+  const ss = String(d.getSeconds()).padStart(2,"0");
+  return `${hh}:${mm}:${ss}`;
+}
+
+function flashSaved(){
+  lastSavedAt = new Date();
+  saveTxt.textContent = `Saved ${formatTime(lastSavedAt)}`;
+  saveInd.classList.remove("err");
+  saveInd.classList.add("flash");
+  clearTimeout(saveFlashTimer);
+  saveFlashTimer = setTimeout(() => saveInd.classList.remove("flash"), 1200);
+}
+
+function flashError(msg){
+  saveTxt.textContent = msg || "Save failed";
+  saveInd.classList.remove("flash");
+  saveInd.classList.add("err");
+  clearTimeout(saveFlashTimer);
+  saveFlashTimer = setTimeout(() => {
+    if (lastSavedAt) saveTxt.textContent = `Saved ${formatTime(lastSavedAt)}`;
+    saveInd.classList.remove("err");
+  }, 3000);
+}
+
+function persist(){
+  if (!backend){
+    flashError("No storage");
+    return false;
+  }
+  try {
+    backend.setItem(WATCH_KEY, JSON.stringify([...watched]));
+    backend.setItem(COUNT_KEY, JSON.stringify(viewCounts));
+    flashSaved();
+    return true;
+  } catch(e){
+    // Try session fallback if local failed
+    try {
+      sessionStorage.setItem(WATCH_KEY, JSON.stringify([...watched]));
+      sessionStorage.setItem(COUNT_KEY, JSON.stringify(viewCounts));
+      backend = sessionStorage; storageMode = "session";
+      flashSaved();
+      return true;
+    } catch(e2){
+      flashError("Save failed");
+      return false;
+    }
+  }
+}
+
+const keyOf = (title, year) => title + "|" + year;
+function getViews(k){ return viewCounts[k] || 0; }
+function setViews(k, n){
+  n = Math.max(0, Math.min(999, n));
+  if (n === 0){ delete viewCounts[k]; watched.delete(k); }
+  else { viewCounts[k] = n; watched.add(k); }
+  persist();
+}
+function totalViewsAll(){ let s = 0; for (const k in viewCounts) s += viewCounts[k]; return s; }
+
+const state = { view:"movies", query:"" };
+const esc = s => String(s).replace(/[&<>"]/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+
+function matches(q, title, year){
+  if (!q) return true;
+  return title.toLowerCase().includes(q) || String(year).includes(q);
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastTimer = null;
+function showToast(msg, cls=""){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast " + cls;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+/* ============================================================
+   CARD RENDER
+   ============================================================ */
+function cardHTML(item, i){
+  const delay = Math.min(i, 40) * 0.015;
+  const k = keyOf(item.title, item.year);
+  const isWatched = watched.has(k);
+  const views = getViews(k);
+  return `<article class="card${isWatched ? " watched" : ""}" data-key="${esc(k)}" tabindex="0" style="--d:${delay}s">
+    <span class="num">${String(item.n).padStart(2,"0")}</span>
+    <span class="check" aria-hidden="true">✓</span>
+    <div class="body">
+      <h3>${esc(item.title)}</h3>
+      <div class="meta">
+        <span class="year">${item.year}</span>
+        ${(item.chips||[]).map(c => `<span class="chip ${c.c}">${c.t}</span>`).join("")}
+      </div>
+    </div>
+    <div class="watch-ctr">
+      <button class="wc-btn minus" data-ctr-action="minus" aria-label="Decrease">−</button>
+      <span class="wc-num">${views}</span>
+      <button class="wc-btn plus" data-ctr-action="plus" aria-label="Increase">+</button>
+    </div>
+  </article>`;
+}
+
+function groupHTML({badge, name, items, cls="", chipFn, startNum=1}){
+  return `<section class="group ${cls}">
+    <div class="group-head">
+      <span class="g-badge">${badge}</span>
+      <span class="g-name">${esc(name)}</span>
+      <span class="g-count">${items.length} titles</span>
+    </div>
+    <div class="grid">${items.map((it,i) => cardHTML({
+      ...it, n: startNum + i, chips: chipFn(it)
+    }, i)).join("")}</div>
+  </section>`;
+}
+
+/* ============================================================
+   VIEWS
+   ============================================================ */
+function renderMovies(q){
+  const groups = new Map();
+  MOVIES.forEach(([title, year, phase]) => {
+    if (!matches(q, title, year)) return;
+    if (!groups.has(phase)) groups.set(phase, []);
+    groups.get(phase).push({ title, year, phase });
+  });
+  let html = "", total = 0;
+  [...groups.keys()].sort((a,b) => a-b).forEach(p => {
+    const items = groups.get(p);
+    total += items.length;
+    html += groupHTML({
+      badge: "PHASE " + p,
+      name: PHASE_NAMES[p] || "Phase " + p,
+      items,
+      chipFn: it => [{t:"MCU", c:"mcu"}, {t:"P"+it.phase, c:"phase"}]
+    });
+  });
+  return { html: html || `<div class="empty">No titles match.</div>`, total };
+}
+
+function renderChrono(q){
+  const groups = new Map();
+  CHRONO.forEach(([title, year, kind, phase]) => {
+    if (!matches(q, title, year)) return;
+    if (!groups.has(phase)) groups.set(phase, []);
+    groups.get(phase).push({ title, year, kind, phase });
+  });
+  let html = "", total = 0;
+  [...groups.keys()].sort((a,b) => a-b).forEach(p => {
+    const items = groups.get(p);
+    total += items.length;
+    html += groupHTML({
+      badge: "PHASE " + p,
+      name: PHASE_NAMES[p] || "Phase " + p,
+      items,
+      cls: "chrono",
+      startNum: total - items.length + 1,
+      chipFn: it => [
+        {t:"MCU", c:"mcu"},
+        it.kind === "film" ? {t:"Film", c:"film"} : {t:"Series", c:"tv"}
+      ]
+    });
+  });
+  let cW = 0, cV = 0;
+  CHRONO.forEach(([t,y]) => { const k = keyOf(t,y); if (watched.has(k)) cW++; cV += getViews(k); });
+  const summary = `<div class="note" style="margin-top:0;margin-bottom:20px">
+    <b>Chronological story order:</b> ${cW} of 57 watched · <b style="color:#ffd166">${cV} total views</b> in the timeline.
+    All 39 MCU films + 18 MCU series interleaved by story.
+  </div>`;
+  return {
+    html: html ? summary + html + `<div class="note">
+      <b>Note:</b> Legacy series (Netflix / ABC), animated series and the 22 connected legacy films are in their own tabs.
+    </div>` : `<div class="empty">No titles match.</div>`,
+    total
+  };
+}
+
+function renderSeries(q){
+  const filter = arr => arr.filter(([t,y]) => matches(q, t, y)).map(([title, year]) => ({ title, year }));
+  const mcu = filter(MCU_SERIES);
+  const leg = filter(LEGACY_SERIES);
+  const anim = filter(ANIM_SERIES);
+  let html = "", total = 0;
+  if (mcu.length){
+    total += mcu.length;
+    html += groupHTML({
+      badge: "MCU", name: "Marvel Studios Series", items: mcu, cls: "series",
+      startNum: total - mcu.length + 1,
+      chipFn: () => [{t:"Series", c:"tv"}, {t:"MCU", c:"mcu"}]
+    });
+  }
+  if (leg.length){
+    total += leg.length;
+    html += groupHTML({
+      badge: "LEGACY", name: "Legacy Live-Action Series", items: leg, cls: "series",
+      startNum: total - leg.length + 1,
+      chipFn: () => [{t:"Series", c:"tv"}, {t:"Legacy", c:"legacy"}]
+    });
+  }
+  if (anim.length){
+    total += anim.length;
+    html += groupHTML({
+      badge: "ANIMATED", name: "Animated Series", items: anim, cls: "anim",
+      startNum: total - anim.length + 1,
+      chipFn: () => [{t:"Series", c:"tv"}, {t:"Animated", c:"anim"}]
+    });
+  }
+  return { html: html || `<div class="empty">No titles match.</div>`, total };
+}
+
+function renderOthers(q){
+  const filter = arr => arr.filter(([t,y]) => matches(q, t, y)).map(([title, year]) => ({ title, year }));
+  const xmen = filter(XMEN);
+  const sony = filter(SONY);
+  const other = filter(OTHER_LIVE);
+  let html = "", total = 0;
+  if (xmen.length){
+    total += xmen.length;
+    html += groupHTML({
+      badge: "X-MEN", name: "Fox X-Men Films · Connected", items: xmen, cls: "legacy",
+      startNum: total - xmen.length + 1,
+      chipFn: () => [{t:"Film", c:"film"}, {t:"X-Men", c:"univ"}]
+    });
+  }
+  if (sony.length){
+    total += sony.length;
+    html += groupHTML({
+      badge: "SONY", name: "Sony Spider-Man Films · Connected", items: sony, cls: "legacy",
+      startNum: total - sony.length + 1,
+      chipFn: () => [{t:"Film", c:"film"}, {t:"Sony", c:"univ"}]
+    });
+  }
+  if (other.length){
+    total += other.length;
+    html += groupHTML({
+      badge: "OTHER", name: "Other Connected Live-Action Films", items: other, cls: "legacy",
+      startNum: total - other.length + 1,
+      chipFn: (it) => {
+        if (it.title.startsWith("Blade")) return [{t:"Film", c:"film"}, {t:"Blade", c:"univ"}];
+        return [{t:"Film", c:"film"}, {t:"Fantastic Four", c:"univ"}];
+      }
+    });
+  }
+  return { html: html || `<div class="empty">No titles match.</div>`, total };
+}
+
+/* ============================================================
+   MASTER RENDER
+   ============================================================ */
+function render(){
+  const stage = document.getElementById("stage");
+  const countEl = document.getElementById("count");
+  const q = state.query.trim().toLowerCase();
+  let r;
+  if (state.view === "movies") r = renderMovies(q);
+  else if (state.view === "chrono") r = renderChrono(q);
+  else if (state.view === "series") r = renderSeries(q);
+  else r = renderOthers(q);
+  stage.innerHTML = r.html;
+  countEl.textContent = `${r.total} titles`;
+  updateProgress();
+}
+
+function updateProgress(){
+  let m = 0, s = 0, o = 0, c = 0;
+  MOVIES.forEach(([t,y]) => { if (watched.has(keyOf(t,y))) m++; });
+  [...MCU_SERIES, ...LEGACY_SERIES, ...ANIM_SERIES].forEach(([t,y]) => { if (watched.has(keyOf(t,y))) s++; });
+  [...XMEN, ...SONY, ...OTHER_LIVE].forEach(([t,y]) => { if (watched.has(keyOf(t,y))) o++; });
+  CHRONO.forEach(([t,y]) => { if (watched.has(keyOf(t,y))) c++; });
+
+  const totalWatched = m + s + o;
+  const totalAll = 39 + 51 + 22;
+  const pct = Math.round((totalWatched / totalAll) * 100);
+  const tv = totalViewsAll();
+
+  document.getElementById("ppPct").textContent = pct + "%";
+  document.getElementById("ppFill").style.width = pct + "%";
+  document.getElementById("ppM").textContent = m;
+  document.getElementById("ppC").textContent = c;
+  document.getElementById("ppS").textContent = s;
+  document.getElementById("ppO").textContent = o;
+  document.getElementById("ppV").textContent = tv;
+  document.getElementById("ppLabel").textContent = `Overall progress — ${totalWatched} of ${totalAll} titles · ${tv} total views`;
+}
+
+/* ============================================================
+   WATCHED + COUNTER INTERACTION
+   ============================================================ */
+function toggleWatched(card){
+  const k = card.dataset.key; if (!k) return;
+  if (watched.has(k)){
+    setViews(k, 0);
+    card.classList.remove("watched");
+    card.querySelector(".wc-num").textContent = "0";
+  } else {
+    setViews(k, 1);
+    card.classList.add("watched");
+    card.querySelector(".wc-num").textContent = "1";
+  }
+  updateProgress();
+}
+
+function handleCounter(card, action){
+  const k = card.dataset.key; if (!k) return;
+  const cur = getViews(k);
+  const next = Math.max(0, Math.min(999, action === "plus" ? cur + 1 : cur - 1));
+  setViews(k, next);
+  card.querySelector(".wc-num").textContent = String(next);
+  card.classList.toggle("watched", next > 0);
+  updateProgress();
+}
+
+const stageEl = document.getElementById("stage");
+stageEl.addEventListener("click", e => {
+  const btn = e.target.closest(".wc-btn");
+  if (btn){
+    e.stopPropagation();
+    const card = btn.closest(".card"); if (card) handleCounter(card, btn.dataset.ctrAction);
+    return;
+  }
+  const card = e.target.closest(".card"); if (card) toggleWatched(card);
+});
+stageEl.addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const card = e.target.closest(".card"); if (!card) return;
+  e.preventDefault(); toggleWatched(card);
+});
+
+/* ============================================================
+   SAVE BUTTON + EXPORT / IMPORT
+   ============================================================ */
+document.getElementById("saveBtn").addEventListener("click", () => {
+  if (!backend){
+    showToast("Storage unavailable — use Export instead", "red");
+    return;
+  }
+  const ok = persist();
+  if (ok){
+    showToast(`💾 Saved · ${watched.size} watched · ${totalViewsAll()} views`, "green");
+  } else {
+    showToast("Save failed — try Export instead", "red");
+  }
+});
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const payload = {
+    app: "mcu-chart-order",
+    version: 12,
+    exportedAt: new Date().toISOString(),
+    watchedCount: watched.size,
+    totalViews: totalViewsAll(),
+    watched: [...watched],
+    viewCounts: viewCounts
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `mcu-chart-order-${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(`Exported ${watched.size} watched · ${totalViewsAll()} views`, "gold");
+});
+
+document.getElementById("importBtn").addEventListener("click", () => {
+  document.getElementById("importFile").click();
+});
+
+document.getElementById("importFile").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || typeof data !== "object") throw new Error("Bad file");
+      const newWatched = new Set(Array.isArray(data.watched) ? data.watched : []);
+      const newCounts = (data.viewCounts && typeof data.viewCounts === "object") ? data.viewCounts : {};
+      for (const k in newCounts){ if (newCounts[k] > 0) newWatched.add(k); }
+      watched.clear();
+      newWatched.forEach(x => watched.add(x));
+      for (const k in viewCounts) delete viewCounts[k];
+      for (const k in newCounts) viewCounts[k] = newCounts[k];
+      persist();
+      render();
+      showToast(`Imported ${watched.size} watched · ${totalViewsAll()} views`, "blue");
+    } catch(err){
+      showToast("Import failed — invalid JSON", "red");
+    }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+});
+
+/* ============================================================
+   TABS / SEARCH / RESET
+   ============================================================ */
+document.getElementById("tabs").addEventListener("click", e => {
+  const btn = e.target.closest("button"); if (!btn) return;
+  [...e.currentTarget.children].forEach(b => b.classList.toggle("on", b === btn));
+  state.view = btn.dataset.view;
+  render();
+});
+document.getElementById("search").addEventListener("input", e => {
+  state.query = e.target.value; render();
+});
+document.getElementById("reset").addEventListener("click", () => {
+  if (!watched.size && !Object.keys(viewCounts).length) return;
+  if (!confirm(`Reset all watched titles and watch counts?\n\nThis clears your saved progress in this browser. Export first if you want a backup.`)) return;
+  watched.clear();
+  for (const k in viewCounts) delete viewCounts[k];
+  persist(); render();
+  showToast("All progress reset", "gold");
+});
+
+/* ============================================================
+   SAFETY SAVE ON UNLOAD
+   ============================================================ */
+window.addEventListener("beforeunload", () => {
+  if (backend && (watched.size || Object.keys(viewCounts).length)){
+    try {
+      backend.setItem(WATCH_KEY, JSON.stringify([...watched]));
+      backend.setItem(COUNT_KEY, JSON.stringify(viewCounts));
+    } catch(e){}
+  }
+});
+
+/* ============================================================
+   BOOT — storage status + initial render
+   ============================================================ */
+function setupStorageStatus(){
+  if (storageMode === "local"){
+    if (lastSavedAt) saveTxt.textContent = `Saved ${formatTime(lastSavedAt)}`;
+    else if (watched.size || Object.keys(viewCounts).length) saveTxt.textContent = "Loaded";
+    else saveTxt.textContent = "Ready";
+  } else if (storageMode === "session"){
+    document.getElementById("storageWarn").classList.add("show");
+    document.getElementById("storageWarnText").innerHTML =
+      `<b>⚠️ Limited storage:</b> localStorage is blocked in this browser context. Progress will save for this tab only (sessionStorage) and will be lost when the tab closes. Use <b>⬇ Export</b> to keep a permanent backup.`;
+    saveTxt.textContent = "Session only";
+  } else {
+    document.getElementById("storageWarn").classList.add("show");
+    document.getElementById("storageWarnText").innerHTML =
+      `<b>⚠️ Storage unavailable:</b> This browser context blocks all storage. Progress will <b>not persist</b> across reloads. Use <b>⬇ Export</b> to save a backup file, and <b>⬆ Import</b> to restore it later.`;
+    saveInd.classList.add("err");
+    saveTxt.textContent = "No storage";
+  }
+}
+
+setupStorageStatus();
+render();
+</script>
+</body>
+</html>
